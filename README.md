@@ -15,7 +15,7 @@ http://localhost:3000 에서 확인할 수 있습니다. 별도 API 키나 `.env
 
 `main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 자동으로 빌드해서 배포합니다. 배포 대상은 Firebase Hosting과 Firestore 보안 규칙(`firestore.rules`)입니다.
 
-- 사이트 주소: https://gen-lang-client-0926456275.web.app
+- 사이트 주소: https://hbc-lab.web.app (예전 주소 gen-lang-client-0926456275.web.app은 여기로 자동 이동)
 - 저장소 Settings → Secrets and variables → Actions에 `FIREBASE_SERVICE_ACCOUNT`(서비스 계정 JSON 키)가 있어야 합니다.
 - Actions 탭의 "Deploy to Firebase" → Run workflow로 수동 배포도 할 수 있습니다.
 
