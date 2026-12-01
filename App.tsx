@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { Members } from './pages/Members';
 import { Research } from './pages/Research';
+import { ResearchDetail } from './pages/ResearchDetail';
 import { Publications } from './pages/Publications';
 import { Contact } from './pages/Contact';
 
@@ -17,6 +18,7 @@ function App() {
             <Route index element={<Home />} />
             <Route path="members" element={<Members />} />
             <Route path="research" element={<Research />} />
+            <Route path="research/:id" element={<ResearchDetail />} />
             <Route path="publications" element={<Publications />} />
             <Route path="contact" element={<Contact />} />
             {/* Fallback route */}

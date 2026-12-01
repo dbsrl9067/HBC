@@ -1,11 +1,21 @@
 export interface Member {
   id: string;
   name: string;
-  role: 'Principal Investigator' | 'PhD Student' | 'Master Student' | 'Undergraduate Research Assistant' | 'Alumni';
+  role:
+    | 'Principal Investigator'
+    | 'PhD Candidate'
+    | 'PhD Student'
+    | 'Master Candidate'
+    | 'Master Student'
+    | 'Undergraduate Research Assistant'
+    | 'Alumni';
   email?: string;
   imageUrl: string;
   researchInterests?: string[];
   website?: string;
+  bio?: string;
+  education?: string | string[];
+  experience?: string | string[];
 }
 
 export interface Publication {
@@ -24,6 +34,8 @@ export interface NewsItem {
   date: string;
   title: string;
   content: string;
+  imageUrl?: string;
+  imageUrls?: string[];
 }
 
 export interface ResearchArea {
@@ -32,4 +44,12 @@ export interface ResearchArea {
   description: string;
   imageUrl: string;
   link?: string;
+  fullDescription?: string;
+  period?: string;
+  objectives?: string[];
+  keyTopics?: string[];
+  methodology?: string;
+  funding?: string;
+  principalInvestigator?: string;
+  institution?: string;
 }

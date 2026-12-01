@@ -1,20 +1,21 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# HBC Lab 홈페이지
 
-# Run and deploy your AI Studio app
+충북대학교 심리학과 위기행동연구실(HBC Lab) 홈페이지입니다. React + Vite + Firebase(Firestore, Auth, Hosting)로 만들었습니다.
 
-This contains everything you need to run your app locally.
+## 로컬 실행
 
-View your app in AI Studio: https://ai.studio/apps/cf82a276-eb8b-4dd1-a7fa-30a40c3bffc5
+```bash
+npm install
+npm run dev
+```
 
-## Run Locally
+http://localhost:3000 에서 확인할 수 있습니다. 별도 API 키나 `.env` 파일은 필요 없습니다.
 
-**Prerequisites:**  Node.js
+## 배포 (Firebase Hosting)
 
+```bash
+npm run build
+firebase deploy --project gen-lang-client-0926456275
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+자세한 내용은 [FIREBASE_DEPLOYMENT.md](FIREBASE_DEPLOYMENT.md), 교수님용 콘텐츠 관리 방법은 [HOMEPAGE_MANUAL.md](HOMEPAGE_MANUAL.md)를 참고하세요.

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, Home, Users, BookOpen, FlaskConical, Mail, ExternalLink, Lock, LogOut, RefreshCw } from 'lucide-react';
+import { Menu, X, Home, Users, BookOpen, FlaskConical, Mail, ExternalLink, Lock, LogOut } from 'lucide-react';
 import { LAB_NAME, LAB_NAME_KO, UNIVERSITY_NAME, UNIVERSITY_NAME_KO } from '../constants';
 import { useLab } from '../context/LabContext';
 
@@ -26,12 +26,14 @@ const NavItem = ({ to, icon: Icon, label, onClick }: { to: string; icon: any; la
 export const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { isAdmin, login, logout, resetData, changePassword } = useLab();
+  const { isAdmin, currentUser, login, logout, changePassword } = useLab();
   
   // Login Modal State
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
-  const [loginError, setLoginError] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Change Password Modal State
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
@@ -43,37 +45,55 @@ export const Layout: React.FC = () => {
     setIsMobileMenuOpen(false);
   }, [location]);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (login(passwordInput)) {
+    if (!emailInput.trim() || !passwordInput) {
+      setLoginError('이메일과 비밀번호를 모두 입력해 주세요.');
+      return;
+    }
+    
+    setIsLoggingIn(true);
+    setLoginError('');
+    const res = await login(emailInput, passwordInput);
+    setIsLoggingIn(false);
+
+    if (res.success) {
       setIsLoginModalOpen(false);
+      setEmailInput('');
       setPasswordInput('');
-      setLoginError(false);
+      setLoginError('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setLoginError(true);
+      setLoginError(res.error || '로그인에 실패했습니다.');
     }
   };
 
   const openLoginModal = () => {
     setIsLoginModalOpen(true);
     setPasswordInput('');
-    setLoginError(false);
+    setLoginError('');
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPasswordInput.trim()) return;
+    if (!newPasswordInput.trim() || newPasswordInput.length < 6) {
+      alert("새 비밀번호는 최소 6자 이상이어야 합니다.");
+      return;
+    }
     
     setIsChangingPassword(true);
     try {
-      await changePassword(newPasswordInput);
-      setIsChangePasswordModalOpen(false);
-      setNewPasswordInput('');
-      alert("Password changed successfully!");
-    } catch (error) {
+      const res = await changePassword(newPasswordInput);
+      if (res.success) {
+        setIsChangePasswordModalOpen(false);
+        setNewPasswordInput('');
+        alert("비밀번호가 성공적으로 변경되었습니다.");
+      } else {
+        alert(res.error || "비밀번호 변경에 실패했습니다.");
+      }
+    } catch (error: any) {
       console.error("Error changing password:", error);
-      alert("Failed to change password.");
+      alert("비밀번호 변경 중 오류가 발생했습니다.");
     } finally {
       setIsChangingPassword(false);
     }
@@ -153,26 +173,24 @@ export const Layout: React.FC = () => {
       <main className="flex-1 md:px-16 md:py-16 px-6 py-24 w-full">
         <div className="max-w-5xl">
           {isAdmin && (
-          <div className="mb-8 bg-zinc-50 border border-zinc-200 px-4 py-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs animate-in slide-in-from-top-2">
-            <span className="font-semibold text-zinc-600 flex items-center gap-2">
-              <Lock size={12} /> Admin Mode
+          <div className="mb-8 bg-zinc-50 border border-zinc-200 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs animate-in slide-in-from-top-2">
+            <span className="font-semibold text-zinc-700 flex items-center gap-1.5 bg-zinc-200/60 px-2.5 py-1 rounded-md">
+              <Lock size={12} /> {currentUser?.email || 'Admin Mode'}
             </span>
-            <div className="flex gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
               <button 
                 onClick={() => setIsChangePasswordModalOpen(true)} 
-                className="flex items-center gap-1 hover:bg-zinc-200 px-2 py-1 rounded transition-colors font-medium text-zinc-600"
+                className="flex items-center gap-1.5 hover:bg-zinc-200 bg-white border border-zinc-200 px-2.5 py-1.5 rounded-lg transition-colors font-medium text-zinc-700 cursor-pointer shadow-2xs"
               >
-                <Lock size={12} /> Change Pwd
+                <Lock size={12} className="text-zinc-500" />
+                <span>비밀번호 변경</span>
               </button>
               <button 
-                onClick={resetData} 
-                className="flex items-center gap-1 hover:bg-zinc-200 px-2 py-1 rounded transition-colors font-medium text-zinc-600"
-                title="Populate database with default data"
+                onClick={logout} 
+                className="flex items-center gap-1.5 hover:bg-zinc-200 bg-white border border-zinc-200 px-2.5 py-1.5 rounded-lg transition-colors font-medium text-zinc-700 cursor-pointer shadow-2xs"
               >
-                <RefreshCw size={12} /> Reset DB
-              </button>
-              <button onClick={logout} className="flex items-center gap-1 hover:bg-zinc-200 px-2 py-1 rounded transition-colors font-medium text-zinc-600">
-                <LogOut size={12} /> Logout
+                <LogOut size={12} className="text-zinc-500" />
+                <span>로그아웃</span>
               </button>
             </div>
           </div>
@@ -208,28 +226,42 @@ export const Layout: React.FC = () => {
             
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
+                <label className="text-xs font-semibold text-zinc-600 mb-1 block">이메일 (Email)</label>
                 <input
                   autoFocus
+                  type="email"
+                  required
+                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-50 border border-zinc-200 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100 transition-all text-sm"
+                  placeholder="admin@hbclab.org"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-zinc-600 mb-1 block">비밀번호 (Password)</label>
+                <input
                   type="password"
-                  className={`w-full px-4 py-3 rounded-lg bg-zinc-50 border outline-none transition-all text-sm ${
-                    loginError 
-                      ? 'border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-50' 
-                      : 'border-zinc-100 focus:border-zinc-300 focus:ring-2 focus:ring-zinc-50'
-                  }`}
-                  placeholder="Enter password"
+                  required
+                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-50 border border-zinc-200 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100 transition-all text-sm"
+                  placeholder="비밀번호 입력"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                 />
-                {loginError && (
-                  <p className="text-red-500 text-xs mt-2 font-medium">Incorrect password.</p>
-                )}
               </div>
+
+              {loginError && (
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-medium">
+                  {loginError}
+                </div>
+              )}
               
               <button 
                 type="submit" 
-                className="w-full bg-zinc-900 text-white font-medium py-3 rounded-lg hover:bg-zinc-800 active:scale-95 transition-all text-sm"
+                disabled={isLoggingIn}
+                className="w-full bg-zinc-900 text-white font-medium py-2.5 rounded-lg hover:bg-zinc-800 active:scale-95 transition-all text-sm cursor-pointer disabled:opacity-50 shadow-xs"
               >
-                Access
+                {isLoggingIn ? "로그인 중..." : "로그인"}
               </button>
             </form>
           </div>
